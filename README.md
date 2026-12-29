@@ -1,28 +1,38 @@
 # QuotaBar
 
-A menu bar app that shows how much Claude and Codex quota is left. Nothing else.
+A tiny Mac menu bar app that shows how much of your Claude and Codex quota is left.
 
-- `C 76%  X 100%`: the least left in any window for Claude (C) and Codex (X). `?` means no reading in the last 30 minutes.
-- The menu shows each window, weekly pace, limit resets, and extra usage or credits.
+## Why
 
-## Build
+I liked [CodexBar](https://github.com/steipete/CodexBar), but it does far more than I need, and it used more CPU
+and memory than I wanted from a menu bar app. I only want to know how much is left in my windows, whether I have
+any resets, and whether I have any credits. QuotaBar shows that and nothing else.
 
+The menu bar shows the least left in any window, for Claude (C) and Codex (X):
+
+    C 76%  X 100%
+
+Click it for the details. `?` means there has been no reading in the last 30 minutes.
+
+## Build it
+
+You need macOS 14 or newer, Xcode 16 or newer, and to be signed in to Claude Code, Codex, or both.
+
+    git clone https://github.com/rawktron/quotabar.git
+    cd quotabar
     ./build.sh
-    open build/QuotaBar.app
+    cp -R build/QuotaBar.app /Applications/
+    open /Applications/QuotaBar.app
 
-## Check
+To start it at login, add it in System Settings → General → Login Items.
 
-    swift test
-    build/QuotaBar.app/Contents/MacOS/QuotaBar --print               # fetch once, print what the menu shows
-    build/QuotaBar.app/Contents/MacOS/QuotaBar --snapshot menu.png   # open the real menu, save a picture, quit
+## Your logins
 
-## How it works
+QuotaBar reads the logins that Claude Code (in your Keychain) and Codex (in `~/.codex/auth.json`) already saved.
+It sends them only to Anthropic and OpenAI, to ask for your usage, and never changes or stores them. If a login
+expires, open that tool to refresh it.
 
-It makes one small request per provider every 5 minutes, and when the menu opens if the data is over a minute
-old. It stops while the display sleeps. After a rate limit it waits at least 15 minutes.
+It checks every 5 minutes, and when you open the menu. The usage endpoints are undocumented, so they could
+change and break this.
 
-It reads the logins Claude Code (Keychain) and Codex (`~/.codex/auth.json`) already keep, and never renews or
-changes them. If one expires, open that tool to refresh it.
-
-The usage endpoints are undocumented and can change. [CodexBar](https://github.com/steipete/CodexBar) (MIT) was
-the reference for them.
+This is not affiliated with Anthropic or OpenAI. Thanks to CodexBar, which was the reference for those endpoints.
