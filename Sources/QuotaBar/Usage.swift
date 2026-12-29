@@ -176,17 +176,24 @@ func resetTime(_ date: Date, now: Date) -> String {
     return date.formatted(soon ? time.weekday() : time.month().day())
 }
 
-/// The menu's rows as (label, value). An empty label continues the row above.
-func rows(for usage: Usage, now: Date = Date()) -> [(String, String)] {
-    var rows: [(String, String)] = []
+/// One menu row. An empty label continues the row above.
+struct Row: Equatable {
+    var label: String
+    var value: String
+    /// Percent left, drawn as a bar.
+    var bar: Double?
+}
+
+func rows(for usage: Usage, now: Date = Date()) -> [Row] {
+    var rows: [Row] = []
     for window in usage.windows {
         let resets = window.resetsAt.map { "   resets \(resetTime($0, now: now))" } ?? ""
-        rows.append((window.label, "\(percent(window.leftPercent)) left\(resets)"))
+        rows.append(Row(label: window.label, value: "\(percent(window.leftPercent)) left\(resets)", bar: window.leftPercent))
         if window.label == "Weekly", let elapsed = window.elapsedPercent(now: now) {
-            rows.append(("", "\(percent(window.usedPercent)) used, \(percent(elapsed)) through the week"))
+            rows.append(Row(label: "", value: "\(percent(window.usedPercent)) used, \(percent(elapsed)) through the week"))
         }
     }
-    rows.append(("Resets", usage.resets))
-    rows.append((usage.creditsLabel, usage.credits))
+    rows.append(Row(label: "Resets", value: usage.resets))
+    rows.append(Row(label: usage.creditsLabel, value: usage.credits))
     return rows
 }

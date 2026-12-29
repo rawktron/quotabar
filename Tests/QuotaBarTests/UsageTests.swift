@@ -23,9 +23,10 @@ private func claude(resets: String = "null", extra: String = "null") throws -> U
     #expect(usage.windows.map(\.label) == ["5-hour", "Weekly", "Fable"])
     #expect(usage.windows.map(\.leftPercent) == [62, 81, 9])
     #expect(usage.leastLeft == 9)
+    #expect(rows(for: usage, now: now).compactMap(\.bar) == [62, 81, 9])
     #expect(usage.windows[0].elapsedPercent(now: now).map { $0.rounded() } == 50)
     #expect(usage.windows[1].elapsedPercent(now: now) == 50)
-    #expect(rows(for: usage, now: now).contains { $0 == ("", "19% used, 50% through the week") })
+    #expect(rows(for: usage, now: now).contains(Row(label: "", value: "19% used, 50% through the week")))
 }
 
 @Test func claudeResets() throws {

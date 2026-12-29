@@ -11,7 +11,7 @@ if arguments.contains("--print") {
         print(feeds.map(\.title).joined(separator: "  "))
         for feed in feeds {
             print("\n" + feed.heading)
-            for (label, value) in feed.lines { print("  \(label)\t\(value)") }
+            for line in feed.lines { print("  \(line.label)\t\(line.value)") }
         }
         exit(0)
     }

@@ -46,10 +46,10 @@ final class Feed {
         return "\(provider.name) · \(plan.capitalized)"
     }
 
-    var lines: [(String, String)] {
+    var lines: [Row] {
         var lines = usage.map { rows(for: $0) } ?? []
-        if let error { lines.append(("", error)) }
-        if lines.isEmpty { lines.append(("", "Loading…")) }
+        if let error { lines.append(Row(label: "", value: error)) }
+        if lines.isEmpty { lines.append(Row(label: "", value: "Loading…")) }
         return lines
     }
 }
@@ -161,6 +161,24 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(NSMenuItem(title: "Quit", action: #selector(NSApplication.terminate), keyEquivalent: "q"))
     }
 
+    /// A static picture, drawn only when the menu is.
+    private static func bar(_ left: Double) -> NSAttributedString {
+        let image = NSImage(size: NSSize(width: 78, height: 6), flipped: false) { rect in
+            var track = rect
+            track.size.width -= 8  // gap before the text
+            NSColor.tertiaryLabelColor.setFill()
+            NSBezierPath(roundedRect: track, xRadius: 3, yRadius: 3).fill()
+            NSBezierPath(roundedRect: track, xRadius: 3, yRadius: 3).addClip()
+            NSColor.controlAccentColor.setFill()
+            NSRect(x: 0, y: 0, width: track.width * left / 100, height: track.height).fill()
+            return true
+        }
+        let attachment = NSTextAttachment()
+        attachment.image = image
+        attachment.bounds = NSRect(x: 0, y: 2, width: image.size.width, height: image.size.height)
+        return NSAttributedString(attachment: attachment)
+    }
+
     private static func section(_ feed: Feed) -> NSView {
         let size = NSFont.systemFontSize
         let style = NSMutableParagraphStyle()
@@ -170,14 +188,15 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let text = NSMutableAttributedString(string: feed.heading, attributes: [
             .font: NSFont.boldSystemFont(ofSize: size), .foregroundColor: NSColor.labelColor, .paragraphStyle: style,
         ])
-        for (label, value) in feed.lines {
-            text.append(NSAttributedString(string: "\n\(label)\t", attributes: [
+        for line in feed.lines {
+            text.append(NSAttributedString(string: "\n\(line.label)\t", attributes: [
                 .font: NSFont.systemFont(ofSize: size), .foregroundColor: NSColor.secondaryLabelColor,
                 .paragraphStyle: style,
             ]))
-            text.append(NSAttributedString(string: value, attributes: [
+            if let left = line.bar { text.append(bar(left)) }
+            text.append(NSAttributedString(string: line.value, attributes: [
                 .font: NSFont.monospacedDigitSystemFont(ofSize: size, weight: .regular),
-                .foregroundColor: label.isEmpty ? NSColor.secondaryLabelColor : NSColor.labelColor,
+                .foregroundColor: line.label.isEmpty ? NSColor.secondaryLabelColor : NSColor.labelColor,
                 .paragraphStyle: style,
             ]))
         }
