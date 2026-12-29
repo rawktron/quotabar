@@ -89,3 +89,9 @@ private func codex(resets: Int = 0, credits: String, details: String? = nil) thr
     #expect(throws: (any Error).self) { try parseClaude(Data("{}".utf8), plan: "pro") }
     #expect(throws: (any Error).self) { try parseCodex(Data("{}".utf8)) }
 }
+
+@Test func aResetOneWeekOutIsNotMistakenForToday() {
+    let weekday = now.formatted(.dateTime.weekday())
+    #expect(resetTime(now.addingTimeInterval(2 * 86400), now: now).contains(now.addingTimeInterval(2 * 86400).formatted(.dateTime.weekday())))
+    #expect(!resetTime(now.addingTimeInterval(7 * 86400), now: now).contains(weekday))
+}

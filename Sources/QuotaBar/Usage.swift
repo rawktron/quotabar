@@ -168,10 +168,12 @@ private func resetText(count: Int, firstExpiry: Date?) -> String {
 
 func percent(_ value: Double) -> String { "\(Int(value.rounded()))%" }
 
-private func resetTime(_ date: Date, now: Date) -> String {
+func resetTime(_ date: Date, now: Date) -> String {
     let time = Date.FormatStyle.dateTime.hour().minute()
-    return Calendar.current.isDate(date, inSameDayAs: now)
-        ? date.formatted(time) : date.formatted(time.weekday())
+    if Calendar.current.isDate(date, inSameDayAs: now) { return date.formatted(time) }
+    // A weekday alone would be ambiguous a week out.
+    let soon = date.timeIntervalSince(now) < 6 * 86400
+    return date.formatted(soon ? time.weekday() : time.month().day())
 }
 
 /// The menu's rows as (label, value). An empty label continues the row above.

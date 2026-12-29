@@ -82,13 +82,19 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         updateTitle()
         resume()
         if let snapshotPath {
-            let timer = Timer(timeInterval: 4, repeats: false) { _ in
-                MainActor.assumeIsolated { snapshotOwnWindows(to: snapshotPath) }
+            // The click blocks while the menu is open, so the picture is scheduled first.
+            for (delay, action) in [(4.0, #selector(snapshot)), (2.0, #selector(openMenu))] {
+                RunLoop.main.add(
+                    Timer(timeInterval: delay, target: self, selector: action, userInfo: snapshotPath, repeats: false),
+                    forMode: .common)
             }
-            RunLoop.main.add(timer, forMode: .common)
-            statusItem.button?.performSelector(
-                onMainThread: #selector(NSButton.performClick), with: nil, waitUntilDone: false)
         }
+    }
+
+    @objc private func openMenu() { statusItem.button?.performClick(nil) }
+
+    @objc private func snapshot(_ timer: Timer) {
+        if let path = timer.userInfo as? String { snapshotOwnWindows(to: path) }
     }
 
     @objc private func pause() {
