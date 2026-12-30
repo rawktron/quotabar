@@ -118,10 +118,11 @@ actor Codex: Provider {
         }
         guard token != rejectedToken else { throw Self.signInNeeded }
 
+        let accountID = tokens["account_id"] as? String
         func call(_ path: String) async throws -> Data {
             var request = URLRequest(url: URL(string: "https://chatgpt.com/backend-api/wham/" + path)!)
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-            request.setValue(tokens["account_id"] as? String, forHTTPHeaderField: "ChatGPT-Account-Id")
+            request.setValue(accountID, forHTTPHeaderField: "ChatGPT-Account-Id")
             request.setValue("codex-cli", forHTTPHeaderField: "User-Agent")
             return try await get(request)
         }
